@@ -159,7 +159,7 @@ dl.guide dd { margin: 0; color: var(--text-secondary); line-height: 1.45; }
           <select class="form-select form-select-sm w-auto" id="fYear"><option value="">All years</option></select>
           <select class="form-select form-select-sm w-auto" id="fMonth"><option value="">All months</option></select>
           <select class="form-select form-select-sm w-auto" id="fCountry"><option value="">All countries</option></select>
-          <select class="form-select form-select-sm w-auto" id="fGender"><option value="">All HoH genders</option></select>
+          <select class="form-select form-select-sm w-auto" id="fGender"><option value="">All heads of household</option></select>
           <select class="form-select form-select-sm w-auto" id="fForm"><option value="">Full + quick forms</option><option>Full</option><option>Quick</option></select>
           <button class="btn btn-sm btn-link text-decoration-none" id="resetNA">Reset filters</button>
           <span id="chipsNA"></span>
@@ -201,7 +201,7 @@ dl.guide dd { margin: 0; color: var(--text-secondary); line-height: 1.45; }
           <p class="card-title"><span class="oi" data-icon="Road-barrier"></span>Barriers to accessing services</p><div class="card-sub">Multiple answers allowed. Click to filter</div>
           <div class="chart" id="chBarrier"></div></div></div></div>
         <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
-          <p class="card-title"><span class="oi" data-icon="Gender"></span>Needs by head of household</p><div class="card-sub">% of female- and male-headed households with each need. Click to filter</div>
+          <p class="card-title"><span class="oi" data-icon="Gender"></span>Needs by head of household</p><div class="card-sub">% of households headed by a woman or a man with each need. Click to filter</div>
           <div class="chart" id="chGenderNeeds"></div></div></div></div>
       </div>
 
@@ -305,7 +305,7 @@ dl.guide dd { margin: 0; color: var(--text-secondary); line-height: 1.45; }
             <dl class="guide">
               <dt>Households assessed</dt><dd>All households from the full needs assessment form and the quick form.</dd>
               <dt>Percentages</dt><dd>Shares are out of the households that answered that question (blanks are left out). For questions with several possible answers, such as income sources or barriers, the shares can add up to more than 100%.</dd>
-              <dt>Female-headed</dt><dd>Households whose head of household (HoH) is a woman.</dd>
+              <dt>Headed by a woman</dt><dd>Households whose head of household (HoH) is a woman.</dd>
               <dt>Not meeting basic needs</dt><dd>Households whose income does not cover basic needs without debt or aid: they meet needs only by borrowing, partly meet them, or rely fully on aid. Quick form: “Is the income sufficient?” = No.</dd>
               <dt>Need health/MHPSS support</dt><dd>Full form: the household has an unmet health or MHPSS need (treatment not ongoing or only partly, or MHPSS follow-up needed for other members), or asked for MHPSS services. Quick form: the household reported difficulties treating health issues.</dd>
               <dt>Need legal support</dt><dd>Households that need legal advice or representation; the treemap shows the type of issue.</dd>
@@ -420,6 +420,7 @@ const yn = v => (v === 'Yes' || v === 'No') ? v : null;
 const ORG_TYPE = { 'CSO (International)': 'International Organizations', 'International Organisation': 'International Organizations',
   'CSO (Regional)': 'Regional Organizations' };
 const orgTypeName = v => v ? (ORG_TYPE[v] || v) : '(Not recorded)';
+const genderName = v => ({ Female: 'Woman', Male: 'Man' }[String(v || '').trim()] || (v ? String(v).trim() : null));
 const countryName = v => { const s = String(v || '').trim(); return s ? s.replace(/\bTurk(ey|iye)\b/i, 'Türkiye') : 'Unknown'; };
 
 // ---------- colour by meaning: each sector keeps the same hue on every tab
@@ -446,7 +447,7 @@ function normalise(raw) {
     const healthNeed = yn(r['Health/MHPSS Need (merged)']), mhpss = r['MHPSS Services Requested'] || null;
     hh.push({
       id: 'F' + String(i + 1).padStart(3, '0'), form: 'Full',
-      date: toISO(r['Assessment Date']), country: countryName(r['Country']), gender: r['HoH Gender'] || null,
+      date: toISO(r['Assessment Date']), country: countryName(r['Country']), gender: genderName(r['HoH Gender']),
       hoh: null, health: yn(r['Health Issues']),
       // health and MHPSS merged: unmet health/MHPSS need, or MHPSS services requested
       hsupport: healthNeed === 'Yes' || (mhpss && mhpss !== 'No') ? true : (healthNeed || mhpss) ? false : null,
@@ -461,7 +462,7 @@ function normalise(raw) {
     const health = yn(r['Health Issues']);
     hh.push({
       id: 'Q' + String(i + 1).padStart(3, '0'), form: 'Quick',
-      date: toISO(r['Assessment Date']), country: countryName(r['Country']), gender: r['HoH Gender'] || null,
+      date: toISO(r['Assessment Date']), country: countryName(r['Country']), gender: genderName(r['HoH Gender']),
       hoh: r['Head of Household'] || null, health,
       hsupport: health ? health === 'Yes' : null,
       income: r['Income Sufficient'] === 'No' ? 'Does not meet needs' : r['Income Sufficient'] === 'Yes' ? 'Meets needs' : null,
@@ -637,7 +638,7 @@ function countOne(rows, fn) {
   return [...m].map(([name, value]) => ({ name, value })).sort((a, b) => b.value - a.value);
 }
 const KPI_ICONS = {
-  'Households assessed': 'Needs-assessment', 'Female-headed': 'Person-1', 'Not meeting basic needs': 'Cash-transfer',
+  'Households assessed': 'Needs-assessment', 'Headed by a woman': 'Person-1', 'Not meeting basic needs': 'Cash-transfer',
   'Need health/MHPSS support': 'Doctor', 'Need legal support': 'Rule-of-law-and-justice', 'Protection concern': 'Protection',
   'Referrals': 'Case-management', 'Individuals referred': 'People-reached', 'Partners': 'NGO-office', 'Referral types': 'Coordination',
   'Sessions': 'Meeting', 'Individuals': 'Group', 'Women': 'Person-1', 'Men': 'Person-2',
@@ -797,10 +798,10 @@ function renderNA() {
   chips(document.getElementById('chipsNA'), NA, NA_DIMS, renderNA, ['country', 'gender', 'form', 'year', 'month']);
 
   const S = Object.fromEntries(NEED_DEFS.map(([k, , fn]) => [k, shareOf(rows, fn)]));
-  const fem = rows.filter(r => r.gender === 'Female').length;
+  const fem = rows.filter(r => r.gender === 'Woman').length;
   document.getElementById('kpisNA').innerHTML =
     kpi('Households assessed', rows.length, '', COL.blue) +
-    kpi('Female-headed', `${pct(fem, rows.length)}%`, '', COL.navy) +
+    kpi('Headed by a woman', `${pct(fem, rows.length)}%`, '', COL.navy) +
     kpi('Not meeting basic needs', `${S.income.p}%`, '', SECTOR.basic) +
     kpi('Need health/MHPSS support', `${S.hsupport.p}%`, '', SECTOR.health) +
     kpi('Need legal support', `${S.legal.p}%`, '', SECTOR.legal) +
@@ -827,10 +828,10 @@ function renderNA() {
   renderMap(ex('country'));
   tblNA.replaceData(rows.map(r => ({ ...r, hsupportTxt: yesNo(r.hsupport) }))).then(() => refreshSelects(tblNA));
 }
-// grouped columns: share of female- vs male-headed households with each need
+// grouped columns: share of households headed by a woman vs a man with each need
 function renderNeedsByGender(rows) {
   const c = chart('chGenderNeeds');
-  const groups = [['Female', 'Female-headed', COL.blue], ['Male', 'Male-headed', COL.navy]];
+  const groups = [['Woman', 'Headed by a woman', COL.blue], ['Man', 'Headed by a man', COL.navy]];
   c.setOption({
     ...baseOpt(),
     legend: { top: 0, left: 0, icon: 'roundRect', itemWidth: 11, itemHeight: 11, textStyle: { color: css('--text-secondary'), fontSize: 11 },
@@ -977,7 +978,7 @@ function buildSummary() {
 
   // ---- needs assessments
   if (hh.length) {
-    const fem = hh.filter(h => h.gender === 'Female').length;
+    const fem = hh.filter(h => h.gender === 'Woman').length;
     const countries = countOne(hh, h => h.country).map(c => `${esc(c.name)} (${c.value})`);
     const noOther = l => l.filter(x => x.name !== 'Other');
     const withBar = hh.filter(h => h.barrierType.length).length, bars = countMulti(hh, 'barrierType');
@@ -986,7 +987,7 @@ function buildSummary() {
     const debt = hh.filter(h => h.incSrc.includes('No income - relies on debt/support')).length;
     const top3 = ranked.slice(0, 3).map(([k, d]) => `${PHRASE[k]} (<b>${d.p}%</b>)`);
     html += sec('Needs assessments', 'Needs-assessment', ul([
-      `<b>${hh.length}</b> households assessed in ${andList(countries)}; <b>${pct(fem, hh.length)}%</b> are female-headed.`,
+      `<b>${hh.length}</b> households assessed in ${andList(countries)}; <b>${pct(fem, hh.length)}%</b> are headed by a woman.`,
       top3.length && `The most common needs are ${andList(top3)}.`,
       need.income.n && `<b>${need.income.p}%</b> of households (${need.income.y} of ${need.income.n}) cannot meet their basic needs without debt or aid` +
         (debt ? `; <b>${debt}</b> have no income and rely on debt or support from others.` : '.'),
@@ -1009,7 +1010,7 @@ function buildSummary() {
     if (b('Stigma') >= 15) recs.push([1, `Stigma affects ${b('Stigma')}%. Use discreet referral routes, especially for MHPSS.`]);
     if (need.legal.p >= 30) recs.push([2, `${need.legal.p}% need legal support` + (noOther(legalT)[0] ? `, led by ${lc(noOther(legalT)[0].name)}` : '') + `. Run targeted legal awareness sessions and legal clinics on these issues.`]);
     if (need.hsupport.p >= 30) recs.push([1, `${need.hsupport.p}% need health/MHPSS support. Check that every such household has an active health or MHPSS referral.`]);
-    if (fem / hh.length >= .5) recs.push([1, `Most assessed households are female-headed (${pct(fem, hh.length)}%). Make sure referral partners offer services suited to women heads of household.`]);
+    if (fem / hh.length >= .5) recs.push([1, `Most assessed households are headed by a woman (${pct(fem, hh.length)}%). Make sure referral partners offer services suited to women heads of household.`]);
   }
 
   // ---- referrals
@@ -1147,7 +1148,7 @@ async function downloadBrief(btn, userRecs = []) {
     const hh = applyFilters(DATA.hh, NA, NA_DIMS), ref = applyFilters(DATA.ref, RF, RF_DIMS), fg = applyFilters(DATA.fgd, FG, FG_DIMS);
     const share = fn => { const a = hh.map(fn).filter(v => v !== null), y = a.filter(Boolean).length; return { y, n: a.length, p: pct(y, a.length) }; };
     const S = Object.fromEntries(NEED_DEFS.map(([k, , fn]) => [k, share(fn)]));
-    const fem = hh.filter(h => h.gender === 'Female').length;
+    const fem = hh.filter(h => h.gender === 'Woman').length;
     const ans = k => hh.filter(h => h[k].length).length;
     const refInd = ref.reduce((s, r) => s + (r.n || 0), 0);
     const fm = fg.reduce((s, r) => s + r.men, 0), ff = fg.reduce((s, r) => s + r.women, 0);
@@ -1264,7 +1265,7 @@ async function downloadBrief(btn, userRecs = []) {
     if (filt) { doc.setFont('helvetica', 'italic'); doc.setFontSize(7.5); col(PDF_C.sec); doc.text(doc.splitTextToSize(filt, CW), M, y); y += 5; }
     y = tiles(y, [
       ['Households assessed', hh.length, '', 'Needs-assessment', COL.blue],
-      ['Female-headed', `${pct(fem, hh.length)}%`, '', 'Person-1', COL.navy],
+      ['Headed by a woman', `${pct(fem, hh.length)}%`, '', 'Person-1', COL.navy],
       ['Not meeting basic needs', `${S.income.p}%`, '', 'Cash-transfer', SECTOR.basic],
       ['Need health/MHPSS support', `${S.hsupport.p}%`, '', 'Doctor', SECTOR.health],
       ['Need legal support', `${S.legal.p}%`, '', 'Rule-of-law-and-justice', SECTOR.legal],
