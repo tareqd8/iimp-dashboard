@@ -257,7 +257,7 @@ dl.guide dd { margin: 0; color: var(--text-secondary); line-height: 1.45; }
           <p class="card-title"><span class="oi" data-icon="Partnership"></span>Outcome of referrals</p><div class="card-sub">Status of each referral. Click to filter</div>
           <div class="chart tall" id="chRefStatus"></div></div></div></div>
         <div class="col-lg-7"><div class="card h-100"><div class="card-body">
-          <p class="card-title"><span class="oi" data-icon="NGO-office"></span>Top partners referred to</p><div class="card-sub">Number of referrals. Click to filter</div>
+          <p class="card-title"><span class="oi" data-icon="NGO-office"></span>Top partners by individuals referred</p><div class="card-sub">Unique people referred to each partner (a group referral counts all its members). % of all individuals referred. Click to filter</div>
           <div class="chart tall" id="chRefOrg"></div></div></div></div>
         <div class="col-lg-5"><div class="card h-100"><div class="card-body">
           <p class="card-title"><span class="oi" data-icon="Calendar"></span>Referrals per month</p><div class="card-sub">Referrals by service date. Months with no referrals and rows with no date are left out</div>
@@ -688,9 +688,10 @@ function donut(id, items, selected, onClick, opts = {}) {
           formatter: n => { const d = items.find(x => x.name === n); return `${n}  {n|${d.value}} {p|${pct(d.value, total)}%}`; } }
       : { bottom: 0, left: 'center', icon: 'roundRect', itemWidth: 11, itemHeight: 11, textStyle: { color: css('--text-secondary'), fontSize: 11, rich: RICH() },
           formatter: n => { const d = items.find(x => x.name === n); return `${n}  {n|${d.value}} {p|${pct(d.value, total)}%}`; } },
-    graphic: [
-      { type: 'text', left: side ? '27%' : 'center', top: opts.half ? '50%' : '36%', style: { text: String(total), fill: css('--navy'), font: '900 26px Lato, Arial, sans-serif', textAlign: 'center' } },
-      { type: 'text', left: side ? '27%' : 'center', top: opts.half ? '63%' : '48%', style: { text: opts.of || '', fill: css('--text-muted'), font: '400 12px Lato, Arial, sans-serif', textAlign: 'center' } }],
+    title: { text: String(total), subtext: opts.of || '', left: side ? '32%' : '50%', top: opts.half ? '72%' : side ? '50%' : '42%',
+      textAlign: 'center', textVerticalAlign: opts.half ? 'bottom' : 'middle', itemGap: 2, padding: 0,
+      textStyle: { color: css('--navy'), font: '900 26px Lato, Arial, sans-serif', fontSize: 26, fontWeight: 900 },
+      subtextStyle: { color: css('--text-muted'), fontSize: 12 } },
     series: [{
       type: 'pie', radius: opts.half ? ['62%', '92%'] : ['46%', '68%'],
       center: opts.half ? ['50%', '72%'] : side ? ['32%', '50%'] : ['50%', '42%'],
@@ -972,8 +973,10 @@ function renderRef() {
   hbar('chRefStatus', countW(bs, r => r.status).sort((a, b) => (order.indexOf(a.name) + 99) % 99 - (order.indexOf(b.name) + 99) % 99),
     RF.status, v => toggle(RF, 'status', v, renderRef), { of: 'referrals', total: sumN(bs), color: n => STATUS_COL[n] || COL.gray });
   const bo = ex('org').filter(r => r.org !== '(Not recorded)');
-  hbar('chRefOrg', countW(bo, r => r.org).slice(0, 12), RF.org, v => toggle(RF, 'org', v, renderRef),
-    { of: 'referrals', total: sumN(bo), color: COL.violet });
+  const byOrg = new Map(); bo.forEach(r => byOrg.set(r.org, [...(byOrg.get(r.org) || []), r]));
+  const orgPeople = [...byOrg].map(([name, rs]) => ({ name, value: uniquePeople(rs) })).sort((x, y) => y.value - x.value || x.name.localeCompare(y.name));
+  hbar('chRefOrg', orgPeople.slice(0, 12), RF.org, v => toggle(RF, 'org', v, renderRef),
+    { of: 'individuals', total: uniquePeople(bo), color: COL.violet });
 
   // referrals per month: only months that have referrals (no empty gaps)
   const dated = datedMonths(rows);
