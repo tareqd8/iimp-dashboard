@@ -1020,8 +1020,8 @@ function renderFlow(rows) {
   el.style.height = 'auto';
   el.innerHTML = rows.length ? `<div class="mx-wrap"><table class="mx">
     <thead><tr><th class="mx-o">Partner</th>${C.map(t => `<th class="mx-h" data-t="${esc(t)}" title="${esc(t === OT ? otherTypes : t)}"><span class="mx-sw" style="background:${t === OT ? COL.gray : colorIn(REF_TYPE_COL, t, types.findIndex(d => d.name === t))}"></span>${esc(t).replace(/\//g, '/<wbr>')}</th>`).join('')}<th class="mx-tot">Total</th></tr></thead>
-    <tbody>${R.map(o => `<tr><th class="mx-o" data-o="${esc(o)}">${esc(o)}</th>${C.map(t => cell(o, t)).join('')}<td class="mx-tot">${rowT(o)} <span class="mx-p">${pct(rowT(o), tot)}%</span></td></tr>`).join('')}</tbody>
-    <tfoot><tr><th class="mx-o">Total</th>${C.map(t => `<td class="mx-tot">${colT(t)} <span class="mx-p">${pct(colT(t), tot)}%</span></td>`).join('')}<td class="mx-tot">${tot}</td></tr></tfoot>
+    <tbody>${R.map(o => `<tr><th class="mx-o" data-o="${esc(o)}">${esc(o)}</th>${C.map(t => cell(o, t)).join('')}<td class="mx-tot">${rowT(o)}</td></tr>`).join('')}</tbody>
+    <tfoot><tr><th class="mx-o">Total</th>${C.map(t => `<td class="mx-tot">${colT(t)}</td>`).join('')}<td class="mx-tot">${tot}</td></tr></tfoot>
   </table></div>` : '<div class="text-muted small p-3">No referrals match the filters.</div>';
   el.querySelectorAll('[data-o],[data-t]').forEach(n => n.onclick = () => {
     const o = n.dataset.o, t = n.dataset.t;
