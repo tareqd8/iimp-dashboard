@@ -110,6 +110,20 @@ dl.guide dd { margin: 0; color: var(--text-secondary); line-height: 1.45; }
 .sum-sec li b { color: var(--navy); }
 .sum-filter { font-size: .8rem; background: var(--filter-bg); color: var(--filter-ink); border-radius: 6px; padding: .45rem .65rem; margin-bottom: 1rem; }
 .sum-gap { width: 100%; font-size: .84rem; border-collapse: collapse; margin-top: .3rem; }
+.mx-wrap { overflow-x: auto; }
+.mx { border-collapse: separate; border-spacing: 2px; width: 100%; font-size: .8rem; font-variant-numeric: tabular-nums; }
+.mx th, .mx td { padding: .28rem .4rem; white-space: nowrap; }
+.mx thead th { color: var(--text-secondary); font-weight: 700; vertical-align: bottom; text-align: center; white-space: normal; min-width: 58px; line-height: 1.2; }
+.mx th.mx-o { text-align: left; font-weight: 400; color: var(--text-primary); position: sticky; left: 0; background: var(--surface-1); max-width: 230px; overflow: hidden; text-overflow: ellipsis; }
+.mx thead th.mx-o, .mx tfoot th.mx-o { font-weight: 700; color: var(--text-secondary); }
+.mx-sw { display: block; width: 18px; height: 4px; border-radius: 2px; margin: 0 auto .3rem; }
+.mx td.mx-c { text-align: center; border-radius: 4px; color: var(--text-primary); background: var(--surface-0); }
+.mx td.mx-c.on { font-weight: 700; } .mx td.mx-c.dk { color: #fff; }
+.mx td.mx-c.on:hover, .mx [data-o]:hover, .mx th[data-t]:hover { outline: 2px solid var(--navy); outline-offset: -1px; cursor: pointer; }
+.mx td.mx-tot { text-align: right; font-weight: 700; color: var(--text-primary); }
+.mx tfoot td, .mx tfoot th { border-top: 1px solid var(--border); }
+.mx tfoot td.mx-tot { text-align: center; } .mx tfoot td.mx-tot:last-child, .mx tbody td.mx-tot { text-align: right; }
+.mx-p { font-weight: 400; color: var(--text-muted); font-size: .72rem; }
 .sum-gap th { color: var(--text-secondary); font-weight: 700; text-align: left; border-bottom: 1px solid var(--border); padding: .3rem .4rem; }
 .sum-gap td { border-bottom: 1px solid var(--border); padding: .35rem .4rem; }
 .sum-gap td.num { text-align: right; font-variant-numeric: tabular-nums; }
@@ -233,20 +247,20 @@ dl.guide dd { margin: 0; color: var(--text-secondary); line-height: 1.45; }
       <div class="row g-3" id="kpisRef"></div>
       <div class="row g-3 mt-0">
         <div class="col-12"><div class="card"><div class="card-body">
-          <p class="card-title"><span class="oi" data-icon="Coordination"></span>Referral flow: from type of support to partner</p>
-          <div class="card-sub">Band width = people referred. Smaller partners are grouped. Click a type, a partner or a band to filter</div>
-          <div class="chart" id="chRefFlow" style="height:520px"></div></div></div></div>
+          <p class="card-title"><span class="oi" data-icon="Coordination"></span>Who was referred where: partner by type of support</p>
+          <div class="card-sub">Number of referrals; darker = more. Top 15 partners, the rest grouped. Click a partner, a type or a cell to filter</div>
+          <div id="chRefFlow"></div></div></div></div>
         <div class="col-lg-6"><div class="card h-100"><div class="card-body">
-          <p class="card-title"><span class="oi" data-icon="Case-management"></span>Referrals by type</p><div class="card-sub">People referred. Click to filter</div>
+          <p class="card-title"><span class="oi" data-icon="Case-management"></span>Referrals by type</p><div class="card-sub">Number of referrals. Click to filter</div>
           <div class="chart tall" id="chRefType"></div></div></div></div>
         <div class="col-lg-6"><div class="card h-100"><div class="card-body">
-          <p class="card-title"><span class="oi" data-icon="Partnership"></span>Outcome of referrals</p><div class="card-sub">Status of each referral, counted in people. Click to filter</div>
+          <p class="card-title"><span class="oi" data-icon="Partnership"></span>Outcome of referrals</p><div class="card-sub">Status of each referral. Click to filter</div>
           <div class="chart tall" id="chRefStatus"></div></div></div></div>
         <div class="col-lg-7"><div class="card h-100"><div class="card-body">
-          <p class="card-title"><span class="oi" data-icon="NGO-office"></span>Top partners referred to</p><div class="card-sub">People referred. Click to filter</div>
+          <p class="card-title"><span class="oi" data-icon="NGO-office"></span>Top partners referred to</p><div class="card-sub">Number of referrals. Click to filter</div>
           <div class="chart tall" id="chRefOrg"></div></div></div></div>
         <div class="col-lg-5"><div class="card h-100"><div class="card-body">
-          <p class="card-title"><span class="oi" data-icon="Calendar"></span>Referrals per month</p><div class="card-sub">People referred, by service date. Months with no referrals and rows with no date are left out</div>
+          <p class="card-title"><span class="oi" data-icon="Calendar"></span>Referrals per month</p><div class="card-sub">Referrals by service date. Months with no referrals and rows with no date are left out</div>
           <div class="chart tall" id="chRefMonth"></div></div></div></div>
       </div>
       <div class="card mt-3">
@@ -322,10 +336,10 @@ dl.guide dd { margin: 0; color: var(--text-secondary); line-height: 1.45; }
           <div class="card mt-3"><div class="card-body">
             <p class="card-title mb-2"><span class="oi" data-icon="Case-management"></span>Referrals and sessions</p>
             <dl class="guide">
-              <dt>Referrals</dt><dd>Each person referred to one partner for one type of support counts as one referral. A row listing several partners counts once per partner; a group referral counts once for each person in the group.</dd>
+              <dt>Referrals</dt><dd>Each referral to one partner for one type of support counts as one. A row listing several partners counts once per partner; a group referral counts once, whatever the number of people in the group.</dd>
               <dt>Individuals referred</dt><dd>Unique people referred at least once. A person referred several times, or also included in a group referral, is counted once. Identifiers are not shown in the dashboard.</dd>
               <dt>Group referral</dt><dd>Several people referred together to one partner in one record.</dd>
-              <dt>Referral flow</dt><dd>Shows which partners each type of support was referred to (from type, on the left, to partner, on the right). Band width is the number of people referred.</dd>
+              <dt>Who was referred where</dt><dd>Table of partners (rows) by type of support (columns). Each cell is the number of referrals of that type to that partner; darker cells have more. The 15 partners with most referrals are shown, the rest are grouped; smaller types are grouped under Other types (hover to see them).</dd>
               <dt>Accepted by partner</dt><dd>Referrals with the status accepted (completed or ongoing). <b>Rejected by partner</b> and <b>Refused by the person</b> are closed without support; <b>Submitted</b> and <b>No feedback</b> have no final answer.</dd>
               <dt>Referrals per month</dt><dd>By service date. Only months that had referrals are shown; referrals without a date are left out.</dd>
               <dt>Women only / Men only / Mixed</dt><dd>Sessions attended only by women, only by men, or by both.</dd>
@@ -469,7 +483,7 @@ const PARTNER_TYPE_COL = { 'International Organizations': COL.blue, 'Regional Or
   'Individual Expert': COL.violet, 'Families Association': COL.orange, '(Not recorded)': COL.gray };
 const COUNTRY_COL = { 'Syria': COL.blue, 'Lebanon': COL.orange, 'Türkiye': COL.violet, 'Jordan': COL.aqua, 'Iraq': COL.magenta,
   'Syria (Virtual)': COL.sky, 'Virtual (several locations)': COL.teal, 'Germany': COL.amber, 'Europe (several countries)': COL.red };
-const SESSION_TYPE_COL = { 'FGD': COL.blue, 'Briefing/FGD': COL.blue, 'MHPSS FGD': COL.teal, 'Legal Awareness Session': COL.violet };
+const SESSION_TYPE_COL = { 'Briefing': COL.blue, 'MHPSS': COL.teal, 'Legal awareness': COL.violet };
 const MIX = [['Women only', COL.blue], ['Mixed', COL.orange], ['Men only', COL.navy]];
 const FALLBACK = [COL.blue, COL.orange, COL.aqua, COL.violet, COL.magenta, COL.green, COL.amber, COL.red];
 const colorIn = (table, name, i = 0) => table[name] || FALLBACK[i % FALLBACK.length];
@@ -513,7 +527,8 @@ function normalise(raw) {
   const ref = parseReferrals(sheetRows(raw, 'ref'));
   const fgd = sheetRows(raw, 'fgd').filter(r => r['#'] != null && r['#'] !== '' && !isNaN(+r['#'])).map(r => {
     const m = +r['Male Participants'] || 0, f = +r['Female Participants'] || 0, ty = String(r['Type of session'] || 'FGD').trim();
-    const TYPE = { 'Briefing/Focus Group Discussion': 'Briefing/FGD', 'FGD': 'Briefing/FGD', 'FGD - MHPSS': 'MHPSS FGD' };
+    // all sessions are FGDs, so the type is just the topic
+    const TYPE = { 'Briefing/Focus Group Discussion': 'Briefing', 'FGD': 'Briefing', 'FGD - MHPSS': 'MHPSS', 'Legal Awareness Session': 'Legal awareness' };
     const ctry = String(r['Country'] || '').trim() === 'Europe' ? 'Europe (several countries)' : countryName(r['Country']);
     return { no: +r['#'], type: TYPE[ty] || ty, country: ctry, city: String(r['City'] || '').trim().replace(/^Stutgart$/, 'Stuttgart').replace(/^Frieburg$/, 'Freiburg').replace(/^Koln$/, 'Köln').replace(/, Nl$/, ', Netherlands'),
       women: f, men: m, total: m + f, mix: f && m ? 'Mixed' : f ? 'Women only' : m ? 'Men only' : 'Not recorded' };
@@ -553,15 +568,16 @@ function parseReferrals(rows) {
   });
   return out;
 }
-const sumN = rows => rows.reduce((s, r) => s + (r.n || 0), 0);
+const sumN = rows => rows.length;   // each referral record counts once (a group referral = 1)
+const groupPeople = rows => rows.reduce((s, r) => s + (r.n || 0), 0);
 const uniquePeople = rows => { const s = new Set(); let anon = 0; rows.forEach(r => r.people.length ? r.people.forEach(p => s.add(p)) : anon += r.n); return s.size + anon; };
-// like countOne, but each referral counts for the number of people in it
+// referrals per value: each referral record counts once (a group referral = 1)
 function countW(rows, fn) {
   const m = new Map();
-  rows.forEach(r => { const v = fn(r); if (v != null) m.set(v, (m.get(v) || 0) + (r.n || 0)); });
+  rows.forEach(r => { const v = fn(r); if (v != null) m.set(v, (m.get(v) || 0) + 1); });
   return [...m].map(([name, value]) => ({ name, value })).sort((a, b) => b.value - a.value);
 }
-const datedMonths = rows => rows.filter(r => r.date).flatMap(r => Array(r.n || 0).fill(r.date.slice(0, 7))).sort();
+const datedMonths = rows => rows.filter(r => r.date).map(r => r.date.slice(0, 7)).sort();
 
 // ---------- state
 let DATA, NA = {}, RF = {};
@@ -944,20 +960,20 @@ function renderRef() {
   const tot = sumN(rows), grp = rows.filter(r => r.kind === 'Group');
   const acc = sumN(rows.filter(r => ACCEPTED.includes(r.status))), dec = sumN(rows.filter(r => DECLINED.includes(r.status)));
   document.getElementById('kpisRef').innerHTML =
-    kpi('Referrals', tot, grp.length ? `incl. ${grp.length} group referral${grp.length > 1 ? 's' : ''} (${sumN(grp)} people)` : '', COL.blue) +
+    kpi('Referrals', tot, grp.length ? `incl. ${grp.length} group referral${grp.length > 1 ? 's' : ''} (${groupPeople(grp)} people)` : '', COL.blue) +
     kpi('Individuals referred', uniquePeople(rows), 'unique people', COL.aqua) +
     kpi('Partners', new Set(rows.filter(r => r.org !== '(Not recorded)').map(r => r.org)).size, '', COL.violet) +
     kpi('Accepted by partner', `${pct(acc, tot)}%`, `${acc} accepted · ${dec} rejected or refused`, COL.green);
 
   renderFlow(rows);
   donut('chRefType', countW(ex('type'), r => r.type), RF.type, v => toggle(RF, 'type', v, renderRef),
-    { of: 'people', color: (n, i) => colorIn(REF_TYPE_COL, n, i) });
+    { of: 'referrals', color: (n, i) => colorIn(REF_TYPE_COL, n, i) });
   const bs = ex('status'), order = REF_STATUS.map(s => s[1]);
   hbar('chRefStatus', countW(bs, r => r.status).sort((a, b) => (order.indexOf(a.name) + 99) % 99 - (order.indexOf(b.name) + 99) % 99),
-    RF.status, v => toggle(RF, 'status', v, renderRef), { of: 'people', total: sumN(bs), color: n => STATUS_COL[n] || COL.gray });
+    RF.status, v => toggle(RF, 'status', v, renderRef), { of: 'referrals', total: sumN(bs), color: n => STATUS_COL[n] || COL.gray });
   const bo = ex('org').filter(r => r.org !== '(Not recorded)');
   hbar('chRefOrg', countW(bo, r => r.org).slice(0, 12), RF.org, v => toggle(RF, 'org', v, renderRef),
-    { of: 'people', total: sumN(bo), color: COL.violet });
+    { of: 'referrals', total: sumN(bo), color: COL.violet });
 
   // referrals per month: only months that have referrals (no empty gaps)
   const dated = datedMonths(rows);
@@ -969,7 +985,7 @@ function renderRef() {
     ...baseOpt(),
     grid: { left: 8, right: 16, top: 36, bottom: 4, containLabel: true },
     tooltip: { ...baseOpt().tooltip, trigger: 'axis',
-      formatter: ps => `${ps[0].name}<br><b>${ps[0].value}</b> people referred · ${pct(ps[0].value, dated.length)}% of ${dated.length} with a date` },
+      formatter: ps => `${ps[0].name}<br><b>${ps[0].value}</b> referrals · ${pct(ps[0].value, dated.length)}% of ${dated.length} with a date` },
     xAxis: { type: 'category', boundaryGap: false, data: months.map(fmt), axisTick: { show: false }, axisLine: { lineStyle: { color: css('--grid') } },
       axisLabel: { color: css('--text-secondary'), fontSize: 11, interval: 0, rotate: months.length > 7 ? 40 : 0 } },
     yAxis: { type: 'value', minInterval: 1, splitLine: { lineStyle: { color: css('--grid') } }, axisLabel: { color: css('--text-muted'), fontSize: 11 } },
@@ -981,45 +997,37 @@ function renderRef() {
   }, true);
   tblRef.replaceData(rows.map(({ people, ...r }) => r)).then(() => refreshSelects(tblRef));
 }
-// Sankey: type of support (left) -> partner (right); band width = people referred
-const FLOW_TOP = 15;
+// Matrix: partner (rows) x type of support (columns); cell = number of referrals, shaded by size
+const FLOW_TOP = 15, TYPE_TOP = 5;
 function renderFlow(rows) {
-  const el = document.getElementById('chRefFlow'), c = chart('chRefFlow');
-  const orgs = countW(rows, r => r.org), top = new Set(orgs.slice(0, FLOW_TOP).map(d => d.name));
-  const rest = orgs.length - top.size, OTHER = `Other partners (${rest})`;
-  const to = r => top.has(r.org) ? r.org : OTHER;
-  const types = countW(rows, r => r.type), tot = sumN(rows);
-  const right = [...orgs.filter(d => top.has(d.name)), ...(rest ? [{ name: OTHER, value: sumN(rows.filter(r => !top.has(r.org))) }] : [])];
-  const links = new Map();
-  rows.forEach(r => { const k = r.type + '\u0001' + to(r); links.set(k, (links.get(k) || 0) + r.n); });
-  const h = Math.max(300, Math.max(types.length, right.length) * 30 + 40);
-  if (el.style.height !== h + 'px') { el.style.height = h + 'px'; c.resize(); }
-  const lbl = (n, v) => `{t|${n}}  {n|${v}} {p|${pct(v, tot)}%}`;
-  const rich = { t: { color: css('--text-primary'), fontSize: 12 }, n: { color: css('--text-primary'), fontWeight: 700, fontSize: 11 }, p: { color: css('--text-muted'), fontSize: 11 } };
-  c.setOption({
-    ...baseOpt(),
-    tooltip: { ...baseOpt().tooltip, trigger: 'item', formatter: p => p.dataType === 'edge'
-      ? `${esc(p.data.source.slice(2))} → ${esc(p.data.target.slice(2))}<br><b>${p.value}</b> people referred · ${pct(p.value, tot)}%`
-      : `${esc(p.name.slice(2))}<br><b>${p.value}</b> people referred · ${pct(p.value, tot)}%` },
-    series: [{
-      type: 'sankey', left: 4, right: 4, top: 8, bottom: 8, nodeWidth: 14, nodeGap: 9, nodeAlign: 'justify', layoutIterations: 0, draggable: false,
-      emphasis: { focus: 'adjacency' },
-      data: [
-        ...types.map((d, i) => ({ name: 't:' + d.name, depth: 0, itemStyle: { color: colorIn(REF_TYPE_COL, d.name, i), borderWidth: 0 },
-          label: { position: 'right', formatter: () => lbl(d.name, d.value), rich } })),
-        ...right.map(d => ({ name: 'p:' + d.name, depth: 1, itemStyle: { color: d.name === OTHER ? COL.gray : COL.navy, borderWidth: 0 },
-          label: { position: 'left', formatter: () => lbl(d.name, d.value), rich } })),
-      ],
-      links: [...links].map(([k, value]) => { const [s, tg] = k.split('\u0001'); return { source: 't:' + s, target: 'p:' + tg, value }; }),
-      lineStyle: { color: 'source', opacity: .35, curveness: .5 },
-    }],
-  }, true);
-  c.off('click');
-  c.on('click', p => {
-    if (p.dataType === 'edge') {
-      RF.type = p.data.source.slice(2); const o = p.data.target.slice(2); if (o !== OTHER) RF.org = o; syncSelects(); renderRef();
-    } else if (p.name.startsWith('t:')) toggle(RF, 'type', p.name.slice(2), renderRef);
-    else if (p.name.slice(2) !== OTHER) toggle(RF, 'org', p.name.slice(2), renderRef);
+  const el = document.getElementById('chRefFlow');
+  const orgs = countW(rows, r => r.org), types = countW(rows, r => r.type);
+  const topO = orgs.slice(0, FLOW_TOP).map(d => d.name), topT = types.slice(0, TYPE_TOP).map(d => d.name);
+  const restO = orgs.length - topO.length, restT = types.length - topT.length;
+  const OO = `Other partners (${restO})`, OT = 'Other types';
+  const ro = r => topO.includes(r.org) ? r.org : OO, ct = r => topT.includes(r.type) ? r.type : OT;
+  const R = [...topO, ...(restO ? [OO] : [])], C = [...topT, ...(restT ? [OT] : [])];
+  const m = new Map(); rows.forEach(r => { const k = ro(r) + '\u0001' + ct(r); m.set(k, (m.get(k) || 0) + 1); });
+  const rowT = o => C.reduce((s, t) => s + (m.get(o + '\u0001' + t) || 0), 0), colT = t => R.reduce((s, o) => s + (m.get(o + '\u0001' + t) || 0), 0);
+  const max = Math.max(1, ...m.values()), tot = rows.length;
+  const otherTypes = types.slice(TYPE_TOP).map(d => `${d.name} ${d.value}`).join(', ');
+  const cell = (o, t) => {
+    const v = m.get(o + '\u0001' + t) || 0, a = v ? Math.round(12 + 78 * v / max) : 0;
+    const tip = `${o} → ${t}: ${v} referral${v === 1 ? '' : 's'}${t === OT && otherTypes ? ' (' + otherTypes + ')' : ''}`;
+    return `<td class="mx-c${v ? ' on' : ''}${a > 50 ? ' dk' : ''}" style="${v ? `background:color-mix(in srgb, var(--un-blue) ${a}%, transparent)` : ''}"
+      data-o="${esc(o)}" data-t="${esc(t)}" title="${esc(tip)}">${v || ''}</td>`;
+  };
+  el.style.height = 'auto';
+  el.innerHTML = rows.length ? `<div class="mx-wrap"><table class="mx">
+    <thead><tr><th class="mx-o">Partner</th>${C.map(t => `<th class="mx-h" data-t="${esc(t)}" title="${esc(t === OT ? otherTypes : t)}"><span class="mx-sw" style="background:${t === OT ? COL.gray : colorIn(REF_TYPE_COL, t, types.findIndex(d => d.name === t))}"></span>${esc(t).replace(/\//g, '/<wbr>')}</th>`).join('')}<th class="mx-tot">Total</th></tr></thead>
+    <tbody>${R.map(o => `<tr><th class="mx-o" data-o="${esc(o)}">${esc(o)}</th>${C.map(t => cell(o, t)).join('')}<td class="mx-tot">${rowT(o)} <span class="mx-p">${pct(rowT(o), tot)}%</span></td></tr>`).join('')}</tbody>
+    <tfoot><tr><th class="mx-o">Total</th>${C.map(t => `<td class="mx-tot">${colT(t)} <span class="mx-p">${pct(colT(t), tot)}%</span></td>`).join('')}<td class="mx-tot">${tot}</td></tr></tfoot>
+  </table></div>` : '<div class="text-muted small p-3">No referrals match the filters.</div>';
+  el.querySelectorAll('[data-o],[data-t]').forEach(n => n.onclick = () => {
+    const o = n.dataset.o, t = n.dataset.t;
+    if (o && t) { if (t !== OT) RF.type = t; if (o !== OO) RF.org = o; syncSelects(); renderRef(); }
+    else if (o && o !== OO) toggle(RF, 'org', o, renderRef);
+    else if (t && t !== OT) toggle(RF, 'type', t, renderRef);
   });
 }
 
@@ -1151,7 +1159,7 @@ function buildSummary() {
       const recent = inRange(ym(last, -2), last), prev = inRange(ym(last, -5), ym(last, -3));
       if (prev) {
         const ch = Math.round(100 * (recent - prev) / prev);
-        trend = `In the last 3 months with data (to ${monthLabel(last)}) <b>${recent}</b> people were referred, ${ch === 0 ? 'the same as' : `${Math.abs(ch)}% ${ch > 0 ? 'more' : 'fewer'} than`} the 3 months before (${prev}).`;
+        trend = `In the last 3 months with data (to ${monthLabel(last)}) <b>${recent}</b> referrals were made, ${ch === 0 ? 'the same as' : `${Math.abs(ch)}% ${ch > 0 ? 'more' : 'fewer'} than`} the 3 months before (${prev}).`;
         if (ch <= -25) recs.push([1, `Referrals dropped ${Math.abs(ch)}% in the latest 3 months. Check whether this reflects fewer cases or gaps in recording.`]);
       }
     }
@@ -1159,9 +1167,9 @@ function buildSummary() {
     const paths = countW(ref.filter(r => r.org !== '(Not recorded)'), r => `${lc(r.type)} → ${r.org}`).slice(0, 3);
     html += sec('Referrals', 'Case-management', ul([
       `<b>${tot}</b> referrals for <b>${uniquePeople(ref)}</b> individuals to <b>${orgs.length}</b> partners` +
-        (grp.length ? `, including <b>${grp.length}</b> group referral${grp.length > 1 ? 's' : ''} covering ${sumN(grp)} people.` : '.'),
+        (grp.length ? `, including <b>${grp.length}</b> group referral${grp.length > 1 ? 's' : ''} covering ${groupPeople(grp)} people.` : '.'),
       `Most referrals are for ${andList(types.slice(0, 3).map(x => `${lc(x.name)} (${pct(x.value, tot)}%)`))}.`,
-      orgs.length && `Partners receiving the most people: ${andList(orgs.slice(0, 3).map(o => `${esc(o.name)} (${o.value})`))}.`,
+      orgs.length && `Partners receiving the most referrals: ${andList(orgs.slice(0, 3).map(o => `${esc(o.name)} (${o.value})`))}.`,
       paths.length && `Main referral pathways: ${andList(paths.map(p => `${esc(p.name)} (${p.value})`))}.`,
       `<b>${pct(acc, tot)}%</b> of referrals were accepted by the partner, <b>${pct(dec, tot)}%</b> were rejected or refused, and <b>${pct(wait + nof, tot)}%</b> are still waiting or got no feedback.`,
       trend,
@@ -1172,7 +1180,7 @@ function buildSummary() {
     if (noOrg) recs.push([-1, `${noOrg} referral${noOrg > 1 ? 's have' : ' has'} no partner recorded.`]);
     const noDate = ref.filter(r => !r.date).length;
     if (noDate) recs.push([-1, `${noDate} referral${noDate > 1 ? 's have' : ' has'} no service date recorded.`]);
-    if (orgs[0] && orgs[0].value / tot >= .15) recs.push([0, `${esc(orgs[0].name)} receives ${pct(orgs[0].value, tot)}% of people referred. Map alternative partners to avoid over-reliance on one partner.`]);
+    if (orgs[0] && orgs[0].value / tot >= .15) recs.push([0, `${esc(orgs[0].name)} receives ${pct(orgs[0].value, tot)}% of referrals. Map alternative partners to avoid over-reliance on one partner.`]);
   }
 
   // ---- needs vs referrals
@@ -1190,7 +1198,7 @@ function buildSummary() {
   if (fg.length) {
     const m = fg.reduce((s, r) => s + r.men, 0), f = fg.reduce((s, r) => s + r.women, 0), tot = m + f;
     const mixN = mx => fg.filter(r => r.mix === mx).length;
-    const types = [...fg.reduce((mp, r) => mp.set(r.type, (mp.get(r.type) || 0) + 1), new Map())].map(([k, v]) => `${v} ${esc(k)}${v > 1 && !/s$/.test(k) ? 's' : ''}`);
+    const types = [...fg.reduce((mp, r) => mp.set(r.type, (mp.get(r.type) || 0) + 1), new Map())].sort((a, b) => b[1] - a[1]).map(([k, v]) => `${esc(k)} ${v}`);
     const ctry = [...fg.reduce((mp, r) => mp.set(r.country, (mp.get(r.country) || 0) + r.total), new Map())].sort((a, b) => b[1] - a[1]);
     html += sec('Briefings/FGDs', 'Meeting', ul([
       `<b>${fg.length}</b> sessions (${andList(types)}) reached <b>${tot}</b> individuals, on average ${Math.round(tot / fg.length)} per session.`,
@@ -1297,7 +1305,7 @@ async function downloadBrief(btn, userRecs = []) {
           formatter: mx => `${mx} ${fg.filter(r => r.mix === mx).length}` },
         grid: { left: 4, right: 10, top: 6, bottom: 30, containLabel: true },
         xAxis: { type: 'value', show: false },
-        yAxis: { type: 'category', data: [...new Set(fg.map(r => r.type))].sort().map(x => x.replace('Legal Awareness Session', 'Legal awareness')), axisTick: { show: false }, axisLine: { show: false }, axisLabel: { fontSize: 11, color: '#4d4f53' } },
+        yAxis: { type: 'category', data: [...new Set(fg.map(r => r.type))].sort(), axisTick: { show: false }, axisLine: { show: false }, axisLabel: { fontSize: 11, color: '#4d4f53' } },
         series: MIX.map(([mx, color]) => ({ name: mx, type: 'bar', stack: 's', barMaxWidth: 30, itemStyle: { color, borderColor: '#fff', borderWidth: 1 },
           label: { show: true, position: 'inside', color: '#fff', fontWeight: 700, fontSize: 12, formatter: p => p.value || '' },
           data: [...new Set(fg.map(r => r.type))].sort().map(ty => fg.filter(r => r.type === ty && r.mix === mx).length) })),
@@ -1496,8 +1504,6 @@ const TERMS = [
   ['HoH', 'Head of household'],
   ['MHPSS', 'Mental health and psychosocial support'],
   ['FGD', 'Focus group discussion'],
-  ['Briefing/FGD', 'Briefing or focus group discussion with affected families'],
-  ['MHPSS FGD', 'Focus group discussion on mental health and psychosocial support'],
   ['CSO', 'Civil society organisation'],
   ['NGO', 'Non-governmental organisation'],
   ['IO', 'International organisation (for example UN agencies)'],
