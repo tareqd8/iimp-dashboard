@@ -490,6 +490,17 @@ const colorIn = (table, name, i = 0) => table[name] || FALLBACK[i % FALLBACK.len
 // mix a hex colour with white (t = 0..1) for lighter shades of one hue
 const tint = (hex, t) => '#' + [1, 3, 5].map(i => Math.round(parseInt(hex.slice(i, i + 2), 16) * (1 - t) + 255 * t).toString(16).padStart(2, '0')).join('');
 
+// Quick form: the gender column is the interviewee's. It is the head of household's only when they answer "Me";
+// otherwise the relation gives it ("My husband" = man). Anything unclear stays empty rather than guessed.
+function quickHohGender(r) {
+  if (r['HoH Gender']) return genderName(r['HoH Gender']);
+  const who = String(r['Head of Household'] || '').trim().toLowerCase().replace(/^my\s+/, '');
+  if (who === 'me') return genderName(r['B001_Interviewee_Stakeholder ID::Gender']);
+  if (/^(husband|father|son|brother|grandfather|uncle|father[- ]in[- ]law|brother[- ]in[- ]law)$/.test(who)) return 'Man';
+  if (/^(wife|mother|daughter|sister|grandmother|aunt|mother[- ]in[- ]law|sister[- ]in[- ]law)$/.test(who)) return 'Woman';
+  return null;
+}
+
 // ---------- normalise raw sheet rows into one household list + referrals + FGDs
 function normalise(raw) {
   const hh = [];
@@ -514,7 +525,7 @@ function normalise(raw) {
     hh.push({
       id: 'Q' + String(i + 1).padStart(3, '0'), form: 'Quick',
       date: toISO(r['Assessment Date']), country: countryName(r['Country']),
-      gender: genderName(pick(r, 'HoH Gender', 'B001_Interviewee_Stakeholder ID::Gender')),
+      gender: quickHohGender(r),
       hoh: r['Head of Household'] || null, health,
       hsupport: health ? health === 'Yes' : null,
       income: inc === 'No' ? 'Does not meet needs' : inc === 'Yes' ? 'Meets needs' : null,
